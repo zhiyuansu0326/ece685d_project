@@ -1,7 +1,15 @@
 """Run training or reproduce any stage of the ECE 685D project."""
 
 import argparse
+import sys
 from pathlib import Path
+
+if sys.version_info < (3, 10):
+    raise SystemExit(
+        "This project requires Python 3.10 or newer; "
+        f"you are running Python {sys.version.split()[0]}. "
+        "Follow the Python 3.12 setup in README.md."
+    )
 
 import torch
 
@@ -54,6 +62,35 @@ def arguments():
     return parser.parse_args()
 
 
+def resolve_device(requested):
+    if requested == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    try:
+        device = torch.device(requested)
+    except RuntimeError as error:
+        raise SystemExit(f"Invalid --device {requested!r}. Use auto, cpu, cuda, or cuda:N.") from error
+    if device.type == "cpu":
+        return device
+    if device.type != "cuda":
+        raise SystemExit("Use CPU or CUDA for reproducible per-device generators.")
+    if not torch.cuda.is_available():
+        if not torch.backends.cuda.is_built():
+            raise SystemExit(
+                f"CUDA was requested, but {sys.executable} uses a PyTorch build without CUDA "
+                f"({torch.__version__}). Activate a CUDA-enabled environment (see README.md), "
+                "or use --device cpu for a CPU run."
+            )
+        raise SystemExit(
+            f"CUDA was requested, but PyTorch in {sys.executable} cannot access a GPU. "
+            "Check nvidia-smi, the NVIDIA driver, and CUDA_VISIBLE_DEVICES on this node."
+        )
+    if device.index is not None:
+        count = torch.cuda.device_count()
+        if device.index >= count:
+            raise SystemExit(f"{device} is outside the visible CUDA device range (0 to {count - 1}).")
+    return device
+
+
 def main():
     args = arguments()
     if args.command == "figures":
@@ -68,11 +105,7 @@ def main():
             print(f"seed={seed}: local={heavy_fraction(local):.3f}, "
                   f"mixing reference={heavy_fraction(cold):.3f}; target=0.800")
         return
-    device = torch.device(
-        ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
-    )
-    if device.type not in ("cpu", "cuda"):
-        raise SystemExit("Use CPU or CUDA for reproducible per-device generators.")
+    device = resolve_device(args.device)
     if args.command == "train":
         overrides = {key: getattr(args, key) for key in ("batch", "lr", "eta", "alpha", "chain_steps")
                      if getattr(args, key) is not None}

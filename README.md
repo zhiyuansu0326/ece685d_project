@@ -32,26 +32,75 @@
 
 ## 安装与验证
 
-使用 Python 3.10+。GPU 机器使用兼容 CUDA 驱动的 PyTorch 和 torchvision。下方命令从仓库根目录运行。
+项目要求 Python 3.10 或更新版本。以下命令从仓库根目录运行，新建环境的示例使用 Python 3.12。只做 CPU 联调时按 CPU 步骤安装。CUDA 版 PyTorch 同时支持 `--device cpu` 和 `--device cuda`，需要跑 GPU 实验的组员可以使用同一个 GPU 环境完成联调和正式训练。
+
+### CPU 联调
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python3.12 -m venv .venv-cpu &&
+source .venv-cpu/bin/activate &&
+python -m pip install --upgrade pip &&
+python -m pip install 'torch>=2.3,<3' 'torchvision>=0.18,<1' --index-url https://download.pytorch.org/whl/cpu &&
+python -m pip install -r requirements.txt &&
+python -m pip check
+```
 
-python project.py check
-python project.py run all --reduced --device cpu --seeds 11 --download --out runs/smoke
+如果系统没有 `python3.12`，可以先运行 `conda create -n ece685d-cpu python=3.12 pip` 和 `conda activate ece685d-cpu`，然后从上面的 pip 安装命令开始。已有可用的 CPU 环境可直接激活后验证。
+
+```bash
+python project.py check &&
+python project.py run all --reduced --device cpu --seeds 11 --download --out runs/smoke &&
 python project.py figures --runs runs/smoke --out runs/smoke/figures
+```
+
+`check` 在 CPU 上验证真实能量的混合比例。参考链使用经接受率校正的 Langevin、温度交换和最高温层的对称反射。普通 Langevin 在有限步数内很少跨越两个峰。`--reduced` 只用于联调，正式训练使用独立输出目录。`--download` 会下载 MNIST、FashionMNIST、KMNIST。离线时将这三个 torchvision 数据目录置于同一个 `--data` 路径下并去掉该参数。
+
+### NVIDIA GPU 训练
+
+已有 CUDA 环境的组员可以激活该环境，直接运行下方的验证命令。如果终端已激活其他 venv，先运行 `deactivate`，再切换环境。
+
+如果需要新建环境，下面是 Linux x86-64 上的 CUDA 12.4 安装示例，需有兼容的 NVIDIA 驱动。其他驱动或 GPU 型号可按 [PyTorch 官方安装说明](https://pytorch.org/get-started/locally/) 选择对应的 PyTorch 和 torchvision。
+
+```bash
+python3.12 -m venv .venv-gpu &&
+source .venv-gpu/bin/activate &&
+python -m pip install --upgrade pip &&
+python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124 &&
+python -m pip install -r requirements.txt &&
+python -m pip check
+```
+
+如果系统没有 `python3.12`，可以先运行 `conda create -n ece685d-gpu python=3.12 pip` 和 `conda activate ece685d-gpu`，然后从上面的 pip 安装命令开始。
+
+在 GPU 环境中先确认解释器和 CUDA 可用，再运行一个缩减版分类器以验证训练。
+
+```bash
+python -c 'import sys, torch; print(sys.executable, torch.__version__, torch.version.cuda); sys.exit(0 if torch.cuda.is_available() else "CUDA unavailable in this environment")' &&
+python project.py run classifier --reduced --device cuda --download --out runs/smoke-gpu
+```
+
+验证通过后，保持 GPU 环境激活并运行下文正式实验。`--device cuda` 和 `--device cuda:N` 在 CUDA 不可用时会立即报错并给出检查提示。省略 `--device` 时，程序会自动选择可用设备。
+
+### 编译报告
+
+LaTeX 编译器需单独安装。使用系统或集群提供的 TeX Live 时，需要 `latexmk`、`pdflatex`、`bibtex` 和报告依赖的宏包。
+
+```bash
 latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 ```
 
-`check` 单独运行真能量控制。普通 Langevin 从均匀噪声起步，在可承受的步数内很少跨越两个峰。另一个参考链使用经接受率校正的 Langevin、温度交换和最高温层的对称反射，以验证目标分布的比例。参考链是二维诊断，模型主实验使用上表所列采样器。
+也可用 Tectonic 编译报告。已安装时直接运行 `tectonic report.tex`，也可以用下面的 Conda 命令安装并编译。首次编译需要联网下载宏包。参见 [Tectonic 官方说明](https://tectonic-typesetting.github.io/book/latest/installation/)。
 
-`--reduced` 只用于联调。脚本给该模式的报告图表加标记，正式实验使用独立输出目录。`--download` 会下载 MNIST、FashionMNIST、KMNIST。离线时将三个 torchvision 数据目录置于同一个 `--data` 路径下并去掉该参数。
+```bash
+conda create -n ece685d-tex -c conda-forge tectonic
+conda run -n ece685d-tex tectonic report.tex
+```
+
+报告从根目录的 `figures/` 读取图表；`runs/smoke/figures/` 用于检查流水线，不会自动替换正式结果。正式实验完成后使用后文命令生成 `figures/`。
 
 ## 复现实验
 
-按下列顺序先训练共享分类器，再让组员各自运行对应命令。多机运行时复制分类器及其 JSON，并合并各组员的独立结果子目录。请在相同型号的 GPU 上收集正式耗时。
+先训练共享分类器，再由各组员运行对应命令。分开运行时，将 `classifier.pt` 和 `classifier.json` 复制到各自的 `runs/full/`，最后合并各组员的结果子目录。请在相同型号的 GPU 上收集正式耗时。
 
 ```bash
 # Julian：共享评测特征提取器
@@ -69,12 +118,11 @@ python project.py run toy --device cpu --out runs/full
 python project.py run headline --models eqm eqme --device cuda --download --out runs/full
 python project.py run ablations --digits 3 8 --device cuda --download --out runs/full
 
-# Julian：合并产物后生成正式图表、编译
+# Julian：合并产物后生成正式图表，再按上文「编译报告」编译
 python project.py figures --runs runs/full --out figures
-latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 ```
 
-也可以在同一台机器串行运行 `python project.py run all --device cuda --download --out runs/full`。使用 `--seeds 11` 等参数可以拆分主实验。训练在每轮保存 `latest.pt`，并保留每十轮和最后一轮的独立 checkpoint。相同配置重新运行会从上一轮继续。单独训练可用 `python project.py train --help`。
+也可以运行 `python project.py run all --device cuda --download --out runs/full` 串行执行全部阶段。使用 `--seeds 11` 等参数可以拆分主实验。训练在每轮保存 `latest.pt`，并保留每十轮和最后一轮的独立 checkpoint。相同配置重新运行会从上一轮继续。单独训练可用 `python project.py train --help`。
 
 ## 实验口径
 
