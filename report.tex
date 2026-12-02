@@ -1,0 +1,249 @@
+\documentclass{article}
+\usepackage{iclr2024_conference,times}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\iclrfinalcopy
+
+\title{Training Energy-Based Models\\From Contrastive Divergence to Equilibrium Matching}
+\author{Zhiyuan J. Su \and Team member 2 \and Team member 3 \and Team member 4}
+
+\newcommand{\runasset}[2]{%
+  \IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{%
+    \fbox{\parbox[c][0.62in][c]{0.78\linewidth}{\centering Pending experiment output}}}}
+\newcommand{\runtable}[1]{%
+  \IfFileExists{figures/#1}{\resizebox{.98\linewidth}{!}{\input{figures/#1}}}{%
+  \emph{Pending experiment output.}}}
+\newcommand{\pending}[1]{\par\smallskip\noindent\emph{Pending analysis. #1}\par}
+
+\begin{document}
+\maketitle
+\lhead{ECE 685D Course Project, Fall 2026}
+
+\begin{abstract}
+Energy-based models trained by maximum likelihood require an estimate of a model
+expectation. Contrastive divergence obtains that estimate from short Markov chains,
+whereas Equilibrium Matching trains a time-independent field by denoising
+regression and generates by iterative descent. We compare Gaussian--Bernoulli
+restricted Boltzmann machines and convolutional energies trained by contrastive
+divergence with implicit and explicit Equilibrium Matching. We evaluate mode
+occupancy on a known two-dimensional mixture, and generation quality, sampling
+budget, training cost, and out-of-distribution detection on handwritten digits.
+The exact-energy control recovers the known mixture weights when the sampler can
+cross the two wells. The learned-model comparison awaits full training runs.
+\end{abstract}
+
+\IfFileExists{figures/reduced.tex}{\begin{center}\input{figures/reduced.tex}\end{center}}{}
+
+\section{Introduction}
+A scalar energy can support two different tasks. It can rank inputs by how typical
+they appear, and it can define a distribution from which a sampler generates new
+inputs. The former requires a useful ranking. The latter also depends on where
+the sampler starts, how efficiently it moves, and how often it crosses between modes.
+We ask how these properties change when we replace MCMC-based training and
+sampling with regression and descent. Our comparison covers sample quality over
+a range of budgets, sensitivity to the training recipe, and OOD detection using
+the scores each method makes available.
+
+\section{Related work}
+\citet{hinton2002} introduced contrastive divergence as a practical approximation
+for training energy models. The restricted Boltzmann machine makes alternating
+conditional updates tractable. \citet{tieleman2008} carries chains across parameter
+updates to reduce the bias of repeatedly restarting at the data.
+\citet{du2019} extend replay-based Langevin training to deep energies, and
+\citet{song2021} review negative-phase estimators and their practical difficulties.
+Spectral normalization stabilizes the convolutional energy used here
+\citep{miyato2018}. Denoising objectives connect local corruption to density
+derivatives \citep{vincent2011}. \citet{wang2025} use a rescaled data-to-noise
+target to train a time-independent field whose endpoint target vanishes. This
+changes both the training signal and the inference dynamics.
+
+\section{Methods}
+\subsection{Contrastive divergence}
+Let \(p_\theta(x)=\exp(-E_\theta(x))/Z_\theta\). Differentiating the expected
+negative log-likelihood gives
+\[
+\nabla_\theta \mathcal L =
+  \mathbb E_{p_{\rm data}}[\nabla_\theta E_\theta(x)]
+ -\mathbb E_{p_\theta}[\nabla_\theta E_\theta(x)].
+\]
+The first expectation uses a minibatch. The second is replaced by a short-chain
+expectation. We stop gradients through the resulting negative samples and
+differentiate their energy with respect to the model parameters. The estimator
+is generally biased because the distribution after finitely many steps, including
+persistent chains under changing parameters, need not equal \(p_\theta\).
+
+\paragraph{Gaussian--Bernoulli RBM.}
+For visible biases \(c\), hidden biases \(b\), weights \(W\), and fixed
+\(\sigma=0.5\), the visible free energy is
+\[
+ F_\theta(v)=\frac{\|v-c\|^2}{2\sigma^2}
+    -\sum_j \operatorname{softplus}\!\left(b_j + \frac{W_{:j}^\top v}{\sigma^2}\right).
+\]
+We use 1,024 visible and 512 binary hidden units. Gibbs alternates independent
+Bernoulli draws given \(v\) with Gaussian visible draws of mean \(c+Wh\)
+and covariance \(\sigma^2I\). We train with one or five complete Gibbs steps
+from the data and sample from a uniform start at evaluation.
+
+\paragraph{Deep persistent CD.}
+On MNIST the energy is a six-layer SiLU CNN followed by spatial pooling and
+a scalar linear head. We take 60 Langevin updates per minibatch, using a buffer
+of 10,000 states with a 5\% restart probability. The image recipe uses
+\(x' = \operatorname{clip}_{[-1,1]}(x-10\,\operatorname{clip}_{[-0.01,0.01]}
+(\nabla_x E_\theta(x))+0.005\xi)\), with \(\xi\sim\mathcal N(0,I)\).
+The objective adds \(0.1\) times the sum of the positive and negative mean
+squared energies. The convolutional layers and linear head use spectral
+normalization. For 2D, we use a width-128, three-layer SiLU MLP, omit image
+clamping, and use Langevin step size \(0.004\) with noise \(\sqrt{0.004}\).
+We use Adam with cosine decay and clip parameter gradients to norm 1 for CD.
+
+\subsection{Equilibrium Matching}
+For a data sample \(x\), draw \(\epsilon\sim\mathcal N(0,I)\) and
+\(\gamma\sim U[0,1]\). The network sees \(x_\gamma=\gamma x+(1-\gamma)\epsilon\).
+Its target is \(\lambda c(\gamma)(\epsilon-x)\), a vector pointing from data
+toward noise. The training loss is mean squared error between this target and
+the estimated field. The endpoint condition \(c(1)=0\) makes the target zero
+at clean data, encouraging the learned field to be small there. The network
+receives only the mixed sample. It learns one field evaluated at every sampling
+step. We use the truncated decay in the main experiment and compare it against
+linear and piecewise decay. The gain \(\lambda\) is 1 in 2D and 4 for images.
+
+\paragraph{Implicit and explicit fields.}
+The implicit variant uses the network output \(f_\theta(x)\) directly. For
+EqM-E, we define \(E_\theta(x)=\langle x,f_\theta(x)\rangle\) and regress
+\(\nabla_xE_\theta(x)=f_\theta(x)+J_{f_\theta}(x)^\top x\). This
+constrains the field to be conservative and provides a scalar OOD score, at
+the cost of differentiating the input gradient during training. Both variants
+use the same field backbone in a given dataset. For images, this is a
+time-unconditional, width-64 U-Net with GroupNorm and about 2.9M parameters.
+
+\paragraph{Inference.}
+Descent subtracts the estimated field with step size 0.02 for images or 0.05
+in 2D. The Nesterov variant uses momentum 0.3 and half the base step; the
+adaptive variant stops individual trajectories at a field RMS below 0.02.
+Plain EqM starts from Gaussian noise, and we also run a matched uniform-start
+comparison. Minimizing a CD energy drives samples toward its minima. That
+deterministic process alone has no mechanism to preserve the probability
+mass assigned to wells, so we use stochastic Gibbs or Langevin sampling
+when evaluating CD as a generative model.
+
+\section{Experimental protocol}
+The 2D distribution has 20,000 training examples from two isotropic Gaussian
+components centered at \((-1,0)\) and \((1,0)\), with standard deviation
+0.125 and weights 0.8 and 0.2. We report the fraction of generated points
+closer to the heavier center. Image training uses MNIST. We pad raw 8-bit
+images to \(32\times32\) and dequantize each pixel to
+\(2(q+u)/256-1\), with \(u\sim U[0,1)\). The same transformation is used
+for MNIST, FashionMNIST and KMNIST at OOD evaluation.
+
+We compute FID from the 128-dimensional penultimate features of a trained
+digit classifier.
+\IfFileExists{figures/classifier.tex}{\input{figures/classifier.tex}}{} The evaluation requires at least 99\% classifier test
+accuracy and uses 2,000 generated images and a fixed set of 5,000 MNIST
+test images. We clamp generated pixels to the input range for classifier
+evaluation and record the pre-clamp fraction. These FID values support
+comparisons within this study. Their scale depends on the feature extractor
+and sample counts. For OOD, we treat OOD as the positive class and compute
+AUROC on 5,000 images per dataset, using RBM free energy, CNN energy,
+EqM field norm, or EqM-E energy as the score.
+
+We use three seeds (11, 22, and 33) in 2D and for the main MNIST comparison.
+The MNIST runs last 40 epochs and use the final checkpoints for the main
+table. We evaluate every tenth epoch at each method's largest budget.
+One Gibbs cycle accounts for one hidden and one visible evaluation. Each
+Langevin or single-field descent step uses one forward network evaluation;
+the scalar-energy variants additionally compute an input gradient.
+Wall-clock measurements on a common GPU capture the remaining cost differences.
+
+The CNN sweep screens eight recipes after 10 epochs using 500 generated
+images per recipe and a fixed 5,000-image holdout from the MNIST training
+split. Screening recipes share a 40-epoch cosine schedule. We continue the
+two highest-ranked usable configurations, or the best finite fallbacks if
+needed. A configuration is flagged for collapse when at most two digits
+receive at least 1\% of the classifier predictions. We inspect the generated
+grids as a separate check, particularly for noisy samples that receive
+confident digit predictions.
+
+\section{Results}
+\subsection{Controlled two-dimensional mixture}
+At 1,200 steps, ordinary Langevin on the exact energy gave heavy-mode
+fractions 0.482, 0.506 and 0.512. An exact-target reference using
+Metropolis-adjusted Langevin, temperature swaps, and a symmetric reflection
+proposal at the hottest level gave 0.805, 0.795 and 0.787 with the same
+three seeds. The reflection proposal uses the known geometry of this
+diagnostic and accepts moves by the energy ratio. The control shows
+that the density itself assigns the correct mass even though the local
+sampler retains nearly the occupancy of a uniform start within this budget.
+
+\begin{figure}[ht]
+\centering\runasset{toy.png}{\linewidth}
+\caption{Exact and learned landscapes with generated points. Colors show
+energy or, for implicit EqM, field norm. The lower EqM panels add noise of
+standard deviation 0.03 per step.}
+\end{figure}
+\begin{table}[ht]
+\centering\runtable{toy.tex}
+\caption{Heavy-mode occupancy across seeds, with target 0.8, and field norms at the two centers.}
+\end{table}
+\pending{Compare mode occupancy and field norms for the learned models.}
+
+\subsection{MNIST generation and OOD detection}
+\begin{table}[ht]
+\centering\runtable{headline.tex}
+\caption{Final-epoch results at each method's maximum native budget. Reported
+uncertainty is the sample standard deviation across seeds.}
+\end{table}
+\begin{figure}[ht]
+\centering\runasset{samples.png}{0.76\linewidth}
+\caption{Generated samples from a fixed seed for all methods and both CNN-CD starts.}
+\end{figure}
+\begin{figure}[ht]
+\centering\runasset{fid_vs_nfe.png}{\linewidth}
+\caption{FID versus network evaluations. Triangles indicate Nesterov,
+squares adaptive stopping, and diamonds replay initialization plus 50 Langevin steps.}
+\end{figure}
+\begin{figure}[ht]
+\centering\runasset{ood_roc.png}{\linewidth}
+\caption{Mean ROC curves for both OOD pairs. Higher score indicates OOD.}
+\end{figure}
+\pending{Compare CD-1 and CD-5, noise and replay starts, equal-budget FID,
+high-budget FID, and the relation between generation quality and AUROC.}
+
+\subsection{Training stability and sensitivity}
+\begin{table}[ht]
+\centering\runtable{sweep.tex}
+\caption{CNN-CD screening and continuation results using 500 generated images.}
+\end{table}
+\begin{figure}[ht]
+\centering\runasset{fid_over_epochs.png}{0.72\linewidth}
+\caption{Generation quality across checkpoints at each method's maximum budget.}
+\end{figure}
+\pending{Report how many CNN-CD settings failed, whether the ranking held after
+continuation, and how many attempts the default EqM training needed.}
+
+\subsection{Ablations and composition}
+\begin{table}[ht]
+\centering\runtable{sampler_variants.tex}\par\smallskip\runtable{decay.tex}
+\caption{Inference variants and decay ablations. Sampling noise has standard
+deviation 0.03 per step.}
+\end{table}
+\begin{figure}[ht]
+\centering\runasset{composition.png}{0.86\linewidth}
+\caption{Samples from each digit-specific field and from their pointwise sum.}
+\end{figure}
+\pending{Describe the effect of the decay function, sampling noise, explicit
+energy, and summing digit-specific fields.}
+
+\section{Discussion}
+The 2D control identifies a basic failure mode of finite-budget evaluation:
+a chain can move within each well and still give a poor estimate of their
+relative probability. Init-dependent image quality should therefore be
+interpreted alongside the reported budget and initialization. FID captures a
+feature-distribution discrepancy, while AUROC captures a ranking. These
+metrics answer different questions and can favor different models.
+
+\pending{Use the full runs to identify where MCMC is preferable, recommend a
+model for the measured use cases, and discuss one improvement grounded in
+the observed failures. Add the final empirical findings to the abstract.}
+
+\bibliographystyle{iclr2024_conference}
+\bibliography{references}
+\end{document}
