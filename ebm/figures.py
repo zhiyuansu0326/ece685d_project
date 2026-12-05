@@ -146,6 +146,111 @@ def headline_assets(groups, out):
               comparison_rows)
 
 
+def cnn_cd_analysis(runs, out):
+    """Write the CNN-CD result paragraphs and the sweep grid figure."""
+    files = sorted((runs / "headline" / "cnn_cd").glob("seed_*/evaluation/metrics.json"))
+    records = [read_json(path) for path in files]
+    headline, stability = [], []
+    if records and not records[0]["reduced"]:
+        curves = [select(record, "uniform") for record in records]
+        replay = [select(record, "replay")[0] for record in records]
+        matched = [next(p for p in curve if p["steps"] == saved["steps"])
+                   for curve, saved in zip(curves, replay)]
+        final = [curve[-1] for curve in curves]
+        seeds = ", ".join(str(record["config"]["seed"]) for record in records)
+        headline.append(
+            f"For CNN-CD (seeds {seeds}), {final[0]['steps']} Langevin steps from uniform "
+            f"noise gave a final-epoch FID of {mean_sd([p['fid'] for p in final])}. "
+            f"Starting from the replay buffer and running {replay[0]['steps']} steps gave "
+            f"{mean_sd([p['fid'] for p in replay])}, while {matched[0]['steps']} steps from "
+            f"noise gave {mean_sd([p['fid'] for p in matched])}. The replay start took "
+            f"{np.mean([p['seconds_per_1000'] for p in replay]):.1f} seconds per 1,000 images "
+            f"and the full noise chain {np.mean([p['seconds_per_1000'] for p in final]):.1f} "
+            f"seconds on a {records[0]['evaluation_device']}."
+        )
+        budgets = "; ".join(
+            f"{points[0]['steps']} steps, {np.mean([p['fid'] for p in points]):.1f}"
+            for points in zip(*curves))
+        headline.append(f"Mean FID from noise by chain length was: {budgets}.")
+        least = [min(p["predictions"]) / sum(p["predictions"]) for p in final + replay]
+        headline.append(
+            "In every final sample set, each of the ten digits received at least "
+            f"{100 * min(least):.1f}\\% of the classifier predictions. Mean OOD AUROC was "
+            f"{np.mean([r['ood']['fashion']['auroc'] for r in records]):.4f} on FashionMNIST "
+            f"and {np.mean([r['ood']['kmnist']['auroc'] for r in records]):.4f} on KMNIST."
+        )
+        by_epoch = defaultdict(list)
+        for record in records:
+            for point in record["stability"]:
+                by_epoch[point["epoch"]].append(point["fid"])
+        epochs = sorted(by_epoch)
+        ranges = "; ".join(f"epoch {e}, {min(by_epoch[e]):.0f} to {max(by_epoch[e]):.0f}"
+                           for e in epochs)
+        rises = sum(later["fid"] > earlier["fid"] for record in records
+                    for earlier, later in zip(record["stability"], record["stability"][1:]))
+        stability.append(
+            f"Across the three default CNN-CD seeds, the checkpoint FID ranges were: {ranges}. "
+            f"FID rose between consecutive checkpoints {rises} times before the final drop, "
+            f"and training took {mean_sd([r['train_seconds_per_epoch'] for r in records], 1)} "
+            f"seconds per epoch on a {records[0]['train_device']}."
+        )
+    screen = runs / "sweep" / "results.json"
+    rows = read_json(screen) if screen.exists() else []
+    notes_path = runs / "sweep" / "inspection.json"
+    notes = read_json(notes_path) if notes_path.exists() else {}
+    scored = [row for row in rows if row["epoch10_fid"] is not None]
+    if len(scored) == len(rows) > 2 and not read_json(runs / "protocol.json")["reduced"]:
+        flagged = [row for row in rows if row["status"] != "finite"]
+        order = sorted(scored, key=lambda row: row["epoch10_fid"])
+        stability.append(
+            f"The automatic checks flagged {len(flagged)} of the {len(rows)} sweep recipes "
+            "after 10 epochs. Ordered by screening FID the recipes were: "
+            + "; ".join(f"{row['name'].replace('_', ' ')}, {row['epoch10_fid']:.0f}"
+                        for row in order) + "."
+        )
+        if notes:
+            groups = defaultdict(list)
+            for row in order:
+                groups[notes[row["name"]]].append(row["name"].replace("_", " "))
+            stability.append(
+                "Reading the screening grids gave these descriptions: "
+                + "; ".join(f"{text} ({', '.join(names)})" for text, names in groups.items())
+                + "."
+            )
+        continued = [row for row in rows if row.get("epoch40_fid") is not None]
+        if len(continued) == 2:
+            first, second = sorted(continued, key=lambda row: row["epoch10_fid"])
+            verb = "kept" if first["epoch40_fid"] < second["epoch40_fid"] else "lost"
+            stability.append(
+                f"After continuation to 40 epochs, {first['name'].replace('_', ' ')} went from "
+                f"{first['epoch10_fid']:.0f} to {first['epoch40_fid']:.0f} and "
+                f"{second['name'].replace('_', ' ')} from {second['epoch10_fid']:.0f} to "
+                f"{second['epoch40_fid']:.0f}, so the recipe ranked first at epoch 10 {verb} "
+                "its lead."
+            )
+    for filename, paragraphs in (("cnn_cd_headline.tex", headline),
+                                 ("cnn_cd_stability.tex", stability)):
+        if paragraphs:
+            (out / filename).write_text("\n\n".join(paragraphs) + "\n", encoding="utf-8")
+        else:
+            (out / filename).unlink(missing_ok=True)
+    grids = [(f"{row['name'].replace('_', ' ')} / epoch 10", screen.parent / row["name"] / "screen.png")
+             for row in rows]
+    grids += [(f"{row['name'].replace('_', ' ')} / epoch 40", screen.parent / row["name"] / "long.png")
+              for row in rows if row.get("epoch40_fid") is not None]
+    grids = [(title, path) for title, path in grids if path.exists()]
+    if grids:
+        columns = 5
+        nrows = (len(grids) + columns - 1) // columns
+        fig, axes = plt.subplots(nrows, columns, figsize=(2.6 * columns, 2.8 * nrows), squeeze=False)
+        for ax in axes.flat:
+            ax.axis("off")
+        for ax, (title, path) in zip(axes.flat, grids):
+            ax.imshow(plt.imread(path), cmap="gray")
+            ax.set_title(title, fontsize=9)
+        save_plot(fig, out, "sweep_grids.png")
+
+
 def render(runs, out):
     out.mkdir(parents=True, exist_ok=True)
     if not (runs / "protocol.json").exists():
@@ -160,6 +265,7 @@ def render(runs, out):
         accuracy = 100 * read_json(classifier)["test_accuracy"]
         (out / "classifier.tex").write_text(
             f"The classifier achieved {accuracy:.2f}\\% test accuracy.\n", encoding="utf-8")
+    cnn_cd_analysis(runs, out)
     toy_runs = sorted((runs / "toy").glob("seed_*/toy.json"))
     if toy_runs:
         records = [read_json(p) for p in toy_runs]

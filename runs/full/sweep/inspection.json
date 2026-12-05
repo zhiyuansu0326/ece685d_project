@@ -1,0 +1,10 @@
+{
+  "default": "digit-like strokes with speckle",
+  "eta_1": "unstructured noise",
+  "eta_30": "digit-like strokes with speckle",
+  "no_clip": "digit-like strokes with speckle",
+  "no_spectral": "one saturated texture repeated in every tile",
+  "alpha_1": "unstructured noise",
+  "high_lr": "digit-like strokes with heavier speckle",
+  "unconstrained": "clean digit-like strokes"
+}

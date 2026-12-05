@@ -1,0 +1,89 @@
+[
+  {
+    "name": "default",
+    "overrides": {},
+    "epoch10_fid": 1263.9873829535627,
+    "epoch40_fid": null,
+    "represented_digits": 10,
+    "status": "finite"
+  },
+  {
+    "name": "eta_1",
+    "overrides": {
+      "eta": 1.0
+    },
+    "epoch10_fid": 4062.7343756631335,
+    "epoch40_fid": null,
+    "represented_digits": 6,
+    "status": "finite"
+  },
+  {
+    "name": "eta_30",
+    "overrides": {
+      "eta": 30.0
+    },
+    "epoch10_fid": 994.5474562738273,
+    "epoch40_fid": 263.5603397496725,
+    "represented_digits": 10,
+    "status": "finite",
+    "selected": true,
+    "epoch40_represented_digits": 10,
+    "epoch40_status": "finite"
+  },
+  {
+    "name": "no_clip",
+    "overrides": {
+      "langevin_clip": null
+    },
+    "epoch10_fid": 1313.417766496531,
+    "epoch40_fid": null,
+    "represented_digits": 10,
+    "status": "finite"
+  },
+  {
+    "name": "no_spectral",
+    "overrides": {
+      "spectral": false
+    },
+    "epoch10_fid": 4474.131631458028,
+    "epoch40_fid": null,
+    "represented_digits": 5,
+    "status": "finite"
+  },
+  {
+    "name": "alpha_1",
+    "overrides": {
+      "alpha": 1.0
+    },
+    "epoch10_fid": 4531.017771628245,
+    "epoch40_fid": null,
+    "represented_digits": 5,
+    "status": "finite"
+  },
+  {
+    "name": "high_lr",
+    "overrides": {
+      "lr": 0.0003
+    },
+    "epoch10_fid": 1243.2355112343166,
+    "epoch40_fid": null,
+    "represented_digits": 9,
+    "status": "finite"
+  },
+  {
+    "name": "unconstrained",
+    "overrides": {
+      "eta": 30.0,
+      "langevin_clip": null,
+      "spectral": false,
+      "alpha": 0.0
+    },
+    "epoch10_fid": 594.2979433387445,
+    "epoch40_fid": 357.4110730916109,
+    "represented_digits": 9,
+    "status": "finite",
+    "selected": true,
+    "epoch40_represented_digits": 10,
+    "epoch40_status": "finite"
+  }
+]
