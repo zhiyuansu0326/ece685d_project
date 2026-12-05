@@ -1,0 +1,62 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 165.666288215667,
+    "loss": -2.2141120433807373,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 2,
+    "seconds": 165.36262438399717,
+    "loss": -1.103690266609192,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 3,
+    "seconds": 169.34160300297663,
+    "loss": -0.8860675096511841,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 4,
+    "seconds": 165.86711912695318,
+    "loss": -1.385251522064209,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 5,
+    "seconds": 172.68259785603732,
+    "loss": -1.9264341592788696,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 6,
+    "seconds": 168.53693249775097,
+    "loss": -2.407759666442871,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 7,
+    "seconds": 166.4011189872399,
+    "loss": -2.776150703430176,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 8,
+    "seconds": 165.7767076329328,
+    "loss": -3.1614937782287598,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 9,
+    "seconds": 168.57449260680005,
+    "loss": -3.4646522998809814,
+    "device": "Tesla V100-PCIE-32GB"
+  },
+  {
+    "epoch": 10,
+    "seconds": 168.24201540090144,
+    "loss": -3.7635884284973145,
+    "device": "Tesla V100-PCIE-32GB"
+  }
+]

@@ -204,8 +204,21 @@ squares adaptive stopping, and diamonds replay initialization plus 50 Langevin s
 \centering\runasset{ood_roc.png}{\linewidth}
 \caption{Mean ROC curves for both OOD pairs. Higher score indicates OOD.}
 \end{figure}
-\pending{Compare CD-1 and CD-5, noise and replay starts, equal-budget FID,
-high-budget FID, and the relation between generation quality and AUROC.}
+\IfFileExists{figures/cnn_cd_headline.tex}{\input{figures/cnn_cd_headline.tex}
+
+For CNN-CD the starting point matters more than the chain length. The noise
+chain needs several hundred steps before its samples are recognizable, and
+its FID is still falling at the largest budget. A replay start reaches a
+lower FID with a twentieth of the steps, because the buffer already holds
+the result of many earlier updates. The two starts therefore answer
+different questions. The noise chain measures what the learned energy can
+produce on its own. The replay start also depends on the buffer saved with
+the checkpoint, so its cost at sampling time understates the total sampling
+work. OOD ranking is close to perfect for all three seeds although
+short-chain generation from noise is poor, so a useful energy ranking does
+not require short sampling chains.}{}
+\pending{Compare CD-1 and CD-5, equal-budget and high-budget FID across the
+model families, and the relation between generation quality and AUROC.}
 
 \subsection{Training stability and sensitivity}
 \begin{table}[ht]
@@ -216,8 +229,32 @@ high-budget FID, and the relation between generation quality and AUROC.}
 \centering\runasset{fid_over_epochs.png}{0.72\linewidth}
 \caption{Generation quality across checkpoints at each method's maximum budget.}
 \end{figure}
-\pending{Report how many CNN-CD settings failed, whether the ranking held after
-continuation, and how many attempts the default EqM training needed.}
+\begin{figure}[ht]
+\centering\runasset{sweep_grids.png}{\linewidth}
+\caption{CNN-CD sweep samples from uniform noise after 200 Langevin steps:
+all eight recipes at epoch 10 and the two continued recipes at epoch 40.}
+\end{figure}
+\IfFileExists{figures/cnn_cd_stability.tex}{\input{figures/cnn_cd_stability.tex}
+
+Three of the eight recipes failed, and the automatic checks found none of
+them. The smaller step size (1 instead of 10) and the tenfold energy
+penalty left the chains at noise, and removing spectral normalization produced the same saturated
+texture in every image after the loss diverged from epoch 8. Their energies
+stayed finite, and the classifier spread these images over five or six
+digits, so they passed the collapse rule. Their screening FIDs, all above
+4000, and the grids identify them. The remaining five recipes produced
+digit-like samples.
+
+The epoch-10 ranking did not hold. The two continued recipes exchanged
+places by epoch 40, and the spread among the five working recipes at
+epoch 10 is smaller than the spread among the three default seeds at the
+same epoch. The default seeds also changed order between checkpoints and
+only converged in the last ten epochs, when the cosine schedule brings the
+learning rate close to zero. A single-seed screen after 10 epochs can
+therefore remove recipes that fail outright, but it cannot order the ones
+that work. The sweep uses 500 images, 200 steps, and one seed, so its FID
+values are not comparable with the main table.}{}
+\pending{Report how many attempts the default EqM training needed.}
 
 \subsection{Ablations and composition}
 \begin{table}[ht]
