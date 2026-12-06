@@ -330,8 +330,11 @@ def headline_assets(groups, out):
     grid_figure(grids, out, "samples.png")
     tex_table(out / "headline.tex", ["Model", "Seeds", "FID", "Fashion AUROC", "KMNIST AUROC",
                                     "s/epoch", "s/1k"], headline_rows)
-    tex_table(out / "sampler_variants.tex", ["Model", "Sampler", "Mean NFE", "FID"],
-              comparison_rows)
+    if comparison_rows:
+        tex_table(out / "sampler_variants.tex", ["Model", "Sampler", "Mean NFE", "FID"],
+                  comparison_rows)
+    else:
+        (out / "sampler_variants.tex").unlink(missing_ok=True)
 
 
 def render(runs, out):

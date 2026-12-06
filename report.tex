@@ -1,10 +1,14 @@
-\documentclass{article}
+\documentclass{article} % For LaTeX2e
 \usepackage{iclr2024_conference,times}
-\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
-\iclrfinalcopy
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amssymb,booktabs,graphicx}
 
 \title{Training Energy-Based Models\\From Contrastive Divergence to Equilibrium Matching}
-\author{Zhiyuan J. Su \and Team member 2 \and Team member 3 \and Team member 4}
+\author{Zhiyuan J. Su \And Team member 2 \And Team member 3 \And Team member 4}
 
 \newcommand{\runasset}[2]{%
   \IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{%
@@ -14,9 +18,9 @@
   \emph{Pending experiment output.}}}
 \newcommand{\pending}[1]{\par\smallskip\noindent\emph{Pending analysis. #1}\par}
 
+%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
 \begin{document}
 \maketitle
-\lhead{ECE 685D Course Project, Fall 2026}
 
 \begin{abstract}
 Energy-based models trained by maximum likelihood require an estimate of a model
@@ -199,7 +203,7 @@ uncertainty is the sample standard deviation across seeds.}
 \end{table}
 \begin{figure}[ht]
 \centering\runasset{samples.png}{0.76\linewidth}
-\caption{Generated samples from a fixed seed for all methods and both CNN-CD starts.}
+\caption{Generated samples from a fixed seed for the available model runs.}
 \end{figure}
 \begin{figure}[ht]
 \centering\runasset{fid_vs_nfe.png}{\linewidth}
@@ -222,6 +226,9 @@ and KMNIST (0.9870 versus 0.9843). On the same NVIDIA H200, CD-5 took 2.54
 seconds per training epoch and CD-1 took 1.95. Both took about 1.9 seconds
 to generate 1,000 images at the largest budget of 1,000 Gibbs steps.
 
+\IfFileExists{figures/eqm_headline.tex}{%
+  \paragraph{EqM and EqM-E.}\input{figures/eqm_headline.tex}}{}
+
 \pending{Compare noise and replay starts, equal-budget FID, high-budget FID,
 and the relation between generation quality and AUROC across model families.}
 
@@ -234,6 +241,7 @@ and the relation between generation quality and AUROC across model families.}
 \centering\runasset{fid_over_epochs.png}{0.72\linewidth}
 \caption{Generation quality across checkpoints at each method's maximum budget.}
 \end{figure}
+\IfFileExists{figures/eqm_stability.tex}{\input{figures/eqm_stability.tex}}{}
 \pending{Report how many CNN-CD settings failed, whether the ranking held after
 continuation, and how many attempts the default EqM training needed.}
 
@@ -243,12 +251,23 @@ continuation, and how many attempts the default EqM training needed.}
 \caption{Inference variants and decay ablations. Sampling noise has standard
 deviation 0.03 per step.}
 \end{table}
+\IfFileExists{figures/eqm_variants.tex}{\input{figures/eqm_variants.tex}}{}
+\IfFileExists{figures/eqm_sampler_samples.png}{%
+  \begin{figure}[ht]
+  \centering\runasset{eqm_sampler_samples.png}{\linewidth}
+  \caption{EqM and EqM-E samples under the four inference variants.}
+  \end{figure}}{}
 \begin{figure}[ht]
 \centering\runasset{composition.png}{0.86\linewidth}
 \caption{Samples from each digit-specific field and from their pointwise sum.}
 \end{figure}
-\pending{Describe the effect of the decay function, sampling noise, explicit
-energy, and summing digit-specific fields.}
+\IfFileExists{figures/composition.tex}{%
+  \begin{table}[ht]
+  \centering\runtable{composition.tex}
+  \caption{Classifier predictions for the individual and summed fields.}
+  \end{table}}{}
+\IfFileExists{figures/eqm_ablations.tex}{\input{figures/eqm_ablations.tex}}{%
+  \pending{Summarize the EqM ablations once the MNIST run results are available.}}
 
 \section{Discussion}
 The 2D control identifies a basic failure mode of finite-budget evaluation:
@@ -262,6 +281,6 @@ metrics answer different questions and can favor different models.
 model for the measured use cases, and discuss one improvement grounded in
 the observed failures. Add the final empirical findings to the abstract.}
 
-\bibliographystyle{iclr2024_conference}
 \bibliography{references}
+\bibliographystyle{iclr2024_conference}
 \end{document}
