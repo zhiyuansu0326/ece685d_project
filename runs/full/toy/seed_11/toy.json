@@ -1,0 +1,32 @@
+{
+  "seed": 11,
+  "truth": 0.8,
+  "checks": {
+    "local_langevin": 0.482421875,
+    "mixing_langevin": 0.8046875
+  },
+  "models": {
+    "cd": {
+      "heavy_fraction": 0.66796875,
+      "steps": 1000
+    },
+    "eqm": {
+      "heavy_fraction": 0.80712890625,
+      "steps": 200,
+      "heavy_fraction_noisy": 0.81201171875,
+      "center_norms": [
+        0.16790564358234406,
+        0.12592101097106934
+      ]
+    },
+    "eqme": {
+      "heavy_fraction": 0.84228515625,
+      "steps": 200,
+      "heavy_fraction_noisy": 0.96875,
+      "center_norms": [
+        0.10831122100353241,
+        0.3311038017272949
+      ]
+    }
+  }
+}

@@ -183,7 +183,13 @@ standard deviation 0.03 per step.}
 \centering\runtable{toy.tex}
 \caption{Heavy-mode occupancy across seeds, with target 0.8, and field norms at the two centers.}
 \end{table}
-\pending{Compare mode occupancy and field norms for the learned models.}
+The learned CD energy had one broad basin in each run. Its samples spread
+over the plane, with a mean heavy-side fraction of 0.672. Plain EqM gave two
+tight clusters and a heavy-mode fraction of 0.800.
+Noise broadened both clusters and gave a fraction of 0.805. For EqM-E, noise
+raised the heavy-mode fraction from 0.828 to 0.945. In seed 11, the light-side
+cluster from plain EqM-E fell short of the true center. The mean field norm at
+that center was 0.308 for EqM-E and 0.110 for EqM.
 
 \subsection{MNIST generation and OOD detection}
 \begin{table}[ht]

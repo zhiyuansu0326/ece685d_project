@@ -1,0 +1,22 @@
+{
+  "method": "eqm",
+  "dataset": "toy",
+  "seed": 11,
+  "batch": 128,
+  "lr": 0.001,
+  "schedule_epochs": 60,
+  "cd_k": 1,
+  "chain_steps": 60,
+  "buffer_size": 10000,
+  "eta": 0.004,
+  "langevin_clip": null,
+  "langevin_noise": 0.06324555320336758,
+  "bound": null,
+  "spectral": true,
+  "alpha": 0.1,
+  "decay": "truncated",
+  "digit": null,
+  "toy_count": 20000,
+  "max_batches": null,
+  "holdout_validation": false
+}
