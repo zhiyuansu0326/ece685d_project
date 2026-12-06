@@ -158,7 +158,8 @@ class Protocol:
                 checkpoint = self.train(run, method, "mnist", seed, decay=decay)
                 model, state = load_checkpoint(checkpoint, self.device)
                 numerical = image_samples(model, state, classifier, real, self.device,
-                                          self.count, (steps,))[0]
+                                          self.count, (steps,),
+                                          grid=directory / "decay" / f"{method}_{decay}.png")[0]
                 points.append(dict(method=method, decay=decay, **numerical))
                 save_json(points, directory / "decay.json")
         models = []
