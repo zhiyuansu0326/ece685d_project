@@ -151,7 +151,7 @@ table. We evaluate every tenth epoch at each method's largest budget.
 One Gibbs cycle accounts for one hidden and one visible evaluation. Each
 Langevin or single-field descent step uses one forward network evaluation;
 the scalar-energy variants additionally compute an input gradient.
-Wall-clock measurements on a common GPU capture the remaining cost differences.
+We record wall-clock times and the GPU model used for each run.
 
 The CNN sweep screens eight recipes after 10 epochs using 500 generated
 images per recipe and a fixed 5,000-image holdout from the MNIST training
@@ -210,8 +210,20 @@ squares adaptive stopping, and diamonds replay initialization plus 50 Langevin s
 \centering\runasset{ood_roc.png}{\linewidth}
 \caption{Mean ROC curves for both OOD pairs. Higher score indicates OOD.}
 \end{figure}
-\pending{Compare CD-1 and CD-5, noise and replay starts, equal-budget FID,
-high-budget FID, and the relation between generation quality and AUROC.}
+\paragraph{RBM.}
+CD-1 had lower mean FID at every matched budget. Its lowest mean was 2,138
+at 100 NFE, and CD-5 reached 2,209 at 200 NFE. At 2,000 NFE the means rose
+to 2,234 and 2,339, with visible digits and speckled backgrounds in both
+sample grids. At that budget, CD-1's mean FID improved through epoch 40,
+and CD-5 reached its best checkpoint mean at epoch 20.
+
+CD-5 gave slightly higher mean AUROC on FashionMNIST (0.9685 versus 0.9671)
+and KMNIST (0.9870 versus 0.9843). On the same NVIDIA H200, CD-5 took 2.54
+seconds per training epoch and CD-1 took 1.95. Both took about 1.9 seconds
+to generate 1,000 images at the largest budget of 1,000 Gibbs steps.
+
+\pending{Compare noise and replay starts, equal-budget FID, high-budget FID,
+and the relation between generation quality and AUROC across model families.}
 
 \subsection{Training stability and sensitivity}
 \begin{table}[ht]
