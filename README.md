@@ -12,11 +12,12 @@
 - [x] 实现八配置 CNN-CD 筛选及续训、三种衰减函数、加噪和类别条件向量场组合的实验入口。
 - [x] 搭好英文报告，写入背景、推导、实验协议、真实能量控制实验，以及自动读取图表的结果小节。
 - [x] 真能量参考链在三个种子下恢复约 80/20 的模式比例。普通 Langevin 的有限步结果也保留。
-- [ ] 跑完三个种子的完整二维训练。检查学得的 CD、EqM、EqM-E 是否覆盖双峰，并记录中心场范数。
-- [ ] 训练并确认共享的 MNIST 特征分类器达到 **99% 测试准确率**。
+- [x] 跑完三个种子的完整二维训练。检查学得的 CD、EqM、EqM-E 是否覆盖双峰，并记录中心场范数。
+- [x] 训练并确认共享的 MNIST 特征分类器达到 **99.12% 测试准确率**。
+- [x] 汇总 RBM CD-1 和 CD-5 的三个种子及两组 OOD 结果。
 - [ ] 跑完整 GPU 对比并汇总三个种子的最终 FID、FID–NFE、训练稳定性、耗时和两个 OOD AUROC。
 - [x] 完成完整 CNN-CD 调参、前两组续训和失败样本的人工核查。
-- [ ] 完成 EqM 衰减、加噪、组合与隐式/显式比较，写入实测结果与讨论。
+- [ ] 汇总 EqM 和 EqM-E 的 MNIST 指标与样本。汇总代码已合并，正式运行产物待汇入 `runs/full/`。
 - [ ] 核对作者姓名、结果图表与结论，编译最终 PDF 并提交 Canvas。
 
 ## 分工
@@ -83,18 +84,13 @@ python project.py run classifier --reduced --device cuda --download --out runs/s
 
 ### 编译报告
 
-LaTeX 编译器需单独安装。使用系统或集群提供的 TeX Live 时，需要 `latexmk`、`pdflatex`、`bibtex` 和报告依赖的宏包。
+使用 TeX Live 的 pdfLaTeX 编译报告，复现 `iclr2024_conference.tex` 的字体和版式。需要 `latexmk`、`pdflatex`、`bibtex` 以及模板依赖的宏包和 Times 字体包（PSNFSS）。TeX Live 的安装方式参见 [CTAN 的 TeX Live 页面](https://ctan.org/pkg/texlive)。
 
 ```bash
 latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
 ```
 
-也可用 Tectonic 编译报告。已安装时直接运行 `tectonic report.tex`，也可以用下面的 Conda 命令安装并编译。首次编译需要联网下载宏包。参见 [Tectonic 官方说明](https://tectonic-typesetting.github.io/book/latest/installation/)。
-
-```bash
-conda create -n ece685d-tex -c conda-forge tectonic
-conda run -n ece685d-tex tectonic report.tex
-```
+报告沿用模板的默认审稿模式，PDF 会显示匿名作者。作者信息保存在 `report.tex` 中。如果课程要求在 PDF 中显示署名，可启用模板自带的 `\iclrfinalcopy`。
 
 报告从根目录的 `figures/` 读取图表；`runs/smoke/figures/` 用于检查流水线，不会自动替换正式结果。正式实验完成后使用后文命令生成 `figures/`。
 

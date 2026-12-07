@@ -1,10 +1,14 @@
-\documentclass{article}
+\documentclass{article} % For LaTeX2e
 \usepackage{iclr2024_conference,times}
-\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
-\iclrfinalcopy
+
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amssymb,booktabs,graphicx}
 
 \title{Training Energy-Based Models\\From Contrastive Divergence to Equilibrium Matching}
-\author{Zhiyuan J. Su \and Team member 2 \and Team member 3 \and Team member 4}
+\author{Zhiyuan J. Su \And Team member 2 \And Team member 3 \And Team member 4}
 
 \newcommand{\runasset}[2]{%
   \IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{%
@@ -14,9 +18,9 @@
   \emph{Pending experiment output.}}}
 \newcommand{\pending}[1]{\par\smallskip\noindent\emph{Pending analysis. #1}\par}
 
+%\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
 \begin{document}
 \maketitle
-\lhead{ECE 685D Course Project, Fall 2026}
 
 \begin{abstract}
 Energy-based models trained by maximum likelihood require an estimate of a model
@@ -151,7 +155,7 @@ table. We evaluate every tenth epoch at each method's largest budget.
 One Gibbs cycle accounts for one hidden and one visible evaluation. Each
 Langevin or single-field descent step uses one forward network evaluation;
 the scalar-energy variants additionally compute an input gradient.
-Wall-clock measurements on a common GPU capture the remaining cost differences.
+We record wall-clock times and the GPU model used for each run.
 
 The CNN sweep screens eight recipes after 10 epochs using 500 generated
 images per recipe and a fixed 5,000-image holdout from the MNIST training
@@ -183,7 +187,13 @@ standard deviation 0.03 per step.}
 \centering\runtable{toy.tex}
 \caption{Heavy-mode occupancy across seeds, with target 0.8, and field norms at the two centers.}
 \end{table}
-\pending{Compare mode occupancy and field norms for the learned models.}
+The learned CD energy had one broad basin in each run. Its samples spread
+over the plane, with a mean heavy-side fraction of 0.672. Plain EqM gave two
+tight clusters and a heavy-mode fraction of 0.800.
+Noise broadened both clusters and gave a fraction of 0.805. For EqM-E, noise
+raised the heavy-mode fraction from 0.828 to 0.945. In seed 11, the light-side
+cluster from plain EqM-E fell short of the true center. The mean field norm at
+that center was 0.308 for EqM-E and 0.110 for EqM.
 
 \subsection{MNIST generation and OOD detection}
 \begin{table}[ht]
@@ -193,7 +203,7 @@ uncertainty is the sample standard deviation across seeds.}
 \end{table}
 \begin{figure}[ht]
 \centering\runasset{samples.png}{0.76\linewidth}
-\caption{Generated samples from a fixed seed for all methods and both CNN-CD starts.}
+\caption{Generated samples from a fixed seed for the available model runs.}
 \end{figure}
 \begin{figure}[ht]
 \centering\runasset{fid_vs_nfe.png}{\linewidth}
@@ -204,7 +214,20 @@ squares adaptive stopping, and diamonds replay initialization plus 50 Langevin s
 \centering\runasset{ood_roc.png}{\linewidth}
 \caption{Mean ROC curves for both OOD pairs. Higher score indicates OOD.}
 \end{figure}
-\IfFileExists{figures/cnn_cd_headline.tex}{\input{figures/cnn_cd_headline.tex}
+\paragraph{RBM.}
+CD-1 had lower mean FID at every matched budget. Its lowest mean was 2,138
+at 100 NFE, and CD-5 reached 2,209 at 200 NFE. At 2,000 NFE the means rose
+to 2,234 and 2,339, with visible digits and speckled backgrounds in both
+sample grids. At that budget, CD-1's mean FID improved through epoch 40,
+and CD-5 reached its best checkpoint mean at epoch 20.
+
+CD-5 gave slightly higher mean AUROC on FashionMNIST (0.9685 versus 0.9671)
+and KMNIST (0.9870 versus 0.9843). On the same NVIDIA H200, CD-5 took 2.54
+seconds per training epoch and CD-1 took 1.95. Both took about 1.9 seconds
+to generate 1,000 images at the largest budget of 1,000 Gibbs steps.
+
+\IfFileExists{figures/cnn_cd_headline.tex}{%
+  \paragraph{CNN-CD.}\input{figures/cnn_cd_headline.tex}
 
 For CNN-CD the starting point matters more than the chain length. The noise
 chain needs several hundred steps before its samples are recognizable, and
@@ -217,8 +240,12 @@ the checkpoint, so its cost at sampling time understates the total sampling
 work. OOD ranking is close to perfect for all three seeds although
 short-chain generation from noise is poor, so a useful energy ranking does
 not require short sampling chains.}{}
-\pending{Compare CD-1 and CD-5, equal-budget and high-budget FID across the
-model families, and the relation between generation quality and AUROC.}
+
+\IfFileExists{figures/eqm_headline.tex}{%
+  \paragraph{EqM and EqM-E.}\input{figures/eqm_headline.tex}}{}
+
+\pending{Compare equal-budget FID, high-budget FID, and the relation between
+generation quality and AUROC across model families.}
 
 \subsection{Training stability and sensitivity}
 \begin{table}[ht]
@@ -254,6 +281,8 @@ learning rate close to zero. A single-seed screen after 10 epochs can
 therefore remove recipes that fail outright, but it cannot order the ones
 that work. The sweep uses 500 images, 200 steps, and one seed, so its FID
 values are not comparable with the main table.}{}
+
+\IfFileExists{figures/eqm_stability.tex}{\input{figures/eqm_stability.tex}}{}
 \pending{Report how many attempts the default EqM training needed.}
 
 \subsection{Ablations and composition}
@@ -262,12 +291,23 @@ values are not comparable with the main table.}{}
 \caption{Inference variants and decay ablations. Sampling noise has standard
 deviation 0.03 per step.}
 \end{table}
+\IfFileExists{figures/eqm_variants.tex}{\input{figures/eqm_variants.tex}}{}
+\IfFileExists{figures/eqm_sampler_samples.png}{%
+  \begin{figure}[ht]
+  \centering\runasset{eqm_sampler_samples.png}{\linewidth}
+  \caption{EqM and EqM-E samples under the four inference variants.}
+  \end{figure}}{}
 \begin{figure}[ht]
 \centering\runasset{composition.png}{0.86\linewidth}
 \caption{Samples from each digit-specific field and from their pointwise sum.}
 \end{figure}
-\pending{Describe the effect of the decay function, sampling noise, explicit
-energy, and summing digit-specific fields.}
+\IfFileExists{figures/composition.tex}{%
+  \begin{table}[ht]
+  \centering\runtable{composition.tex}
+  \caption{Classifier predictions for the individual and summed fields.}
+  \end{table}}{}
+\IfFileExists{figures/eqm_ablations.tex}{\input{figures/eqm_ablations.tex}}{%
+  \pending{Summarize the EqM ablations once the MNIST run results are available.}}
 
 \section{Discussion}
 The 2D control identifies a basic failure mode of finite-budget evaluation:
@@ -281,6 +321,6 @@ metrics answer different questions and can favor different models.
 model for the measured use cases, and discuss one improvement grounded in
 the observed failures. Add the final empirical findings to the abstract.}
 
-\bibliographystyle{iclr2024_conference}
 \bibliography{references}
+\bibliographystyle{iclr2024_conference}
 \end{document}

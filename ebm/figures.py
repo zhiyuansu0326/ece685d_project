@@ -51,6 +51,7 @@ def native(method, record):
 def grid_figure(images, out, filename, columns=3):
     if not images:
         return
+    columns = min(columns, len(images))
     nrows = (len(images) + columns - 1) // columns
     fig, axes = plt.subplots(nrows, columns, figsize=(3 * columns, 3 * nrows), squeeze=False)
     for ax in axes.flat:
@@ -59,6 +60,191 @@ def grid_figure(images, out, filename, columns=3):
         ax.imshow(plt.imread(path), cmap="gray")
         ax.set_title(title, fontsize=10)
     save_plot(fig, out, filename)
+
+
+def write_paragraphs(path, paragraphs):
+    if paragraphs:
+        path.write_text("\n\n".join(paragraphs) + "\n", encoding="utf-8")
+    else:
+        path.unlink(missing_ok=True)
+
+
+def eqm_headline_analysis(groups, out):
+    by_method = {
+        method: {record["config"]["seed"]: record for _, record in groups.get(method, ())}
+        for method in ("eqm", "eqme")
+    }
+    implicit, explicit = by_method.values()
+    seeds = sorted(implicit.keys() & explicit.keys())
+    paired = [[records[seed] for seed in seeds] for records in by_method.values()]
+    paragraphs = []
+    if seeds:
+        native_curves = [[native(method, record) for record in records]
+                         for method, records in zip(by_method, paired)]
+        endpoints = [[curve[-1] for curve in curves] for curves in native_curves]
+        max_nfe = endpoints[0][0]["nfe"]
+        fids = [np.mean([point["fid"] for point in points]) for points in endpoints]
+        aurocs = [[np.mean([r["ood"][dataset]["auroc"] for r in records])
+                   for records in paired] for dataset in ("fashion", "kmnist")]
+        seed_description = (f"For seed {seeds[0]}" if len(seeds) == 1 else
+                            f"Across paired seeds ({', '.join(map(str, seeds))})")
+        statistic = "FIDs" if len(seeds) == 1 else "mean FIDs"
+        paragraphs.append(
+            f"{seed_description}, {statistic} at {max_nfe:g} network evaluations "
+            f"per image from Gaussian noise were {fids[0]:.2f} for EqM and {fids[1]:.2f} "
+            "for EqM-E. Their mean OOD AUROCs were "
+            f"{aurocs[0][0]:.4f} and {aurocs[0][1]:.4f} for FashionMNIST and "
+            f"{aurocs[1][0]:.4f} and {aurocs[1][1]:.4f} for KMNIST, respectively."
+        )
+        if not paired[0][0]["reduced"]:
+            for method, curves in zip(by_method, native_curves):
+                best = min(zip(*curves), key=lambda rows: np.mean([r["fid"] for r in rows]))
+                budget = best[0]["nfe"]
+                mean_fid = np.mean([row["fid"] for row in best])
+                seconds = np.mean([row["seconds_per_1000"] for row in best])
+                paragraphs.append(
+                    f"With Gaussian initialization and plain descent, {LABELS[method]} reached "
+                    f"its lowest measured mean FID of {mean_fid:.2f} at {budget:g} "
+                    f"evaluations per image, using {seconds:.2f} seconds per 1,000 images."
+                )
+                if method == "eqme" and budget < max_nfe:
+                    counts = np.sum([r["predictions"] for r in endpoints[1]], axis=0)
+                    digit = int(np.argmax(counts))
+                    early_share = sum(row["predictions"][digit] for row in best) / sum(
+                        sum(row["predictions"]) for row in best
+                    )
+                    end_share = counts[digit] / counts.sum()
+                    paragraphs.append(
+                        f"At {max_nfe:g} evaluations, the classifier most frequently predicted "
+                        f"digit {digit} for EqM-E. Its share rose from {100 * early_share:.1f}\\% "
+                        f"at {budget:g} evaluations to {100 * end_share:.1f}\\%."
+                    )
+        starts = [[[row["fid"] for record in records for row in select(record, initial)
+                    if row["nfe"] == 50] for records in paired]
+                  for initial in ("gaussian", "uniform")]
+        if all(len(values) == len(seeds) for start in starts for values in start):
+            gaussian, uniform = [[np.mean(values) for values in start] for start in starts]
+            paragraphs.append(
+                f"At 50 evaluations, the pair obtained mean FIDs of {gaussian[0]:.2f} and "
+                f"{gaussian[1]:.2f} with Gaussian starts and {uniform[0]:.2f} and "
+                f"{uniform[1]:.2f} with matched uniform starts."
+            )
+        for device_key, source, seconds_key, activity in (
+            ("train_device", paired, "train_seconds_per_epoch", "per training epoch"),
+            ("evaluation_device", endpoints, "seconds_per_1000", "per 1,000 samples"),
+        ):
+            devices = {record[device_key] for records in paired for record in records}
+            if len(devices) == 1:
+                implicit_time, explicit_time = [np.mean([r[seconds_key] for r in records])
+                                                for records in source]
+                paragraphs.append(
+                    f"Mean elapsed times {activity} were {implicit_time:.2f} seconds for "
+                    f"EqM and {explicit_time:.2f} seconds for EqM-E on the shared device type."
+                )
+    write_paragraphs(out / "eqm_headline.tex", paragraphs)
+
+    stability, variants = [], []
+    sampler_grids = []
+    for method, by_seed in by_method.items():
+        if not by_seed:
+            continue
+        records = list(by_seed.values())
+        checkpoints = defaultdict(list)
+        for record in records:
+            for point in record["stability"]:
+                checkpoints[point["epoch"]].append(point["fid"])
+        means = {epoch: np.mean(values) for epoch, values in checkpoints.items()
+                 if len(values) == len(records)}
+        if len(means) > 1:
+            first, last = min(means), max(means)
+            best = min(means, key=means.get)
+            stability.append(
+                f"For {LABELS[method]}, mean FID across {len(records)} seed runs was "
+                f"{means[first]:.2f} at epoch {first} and {means[last]:.2f} at epoch {last}. "
+                f"Its lowest checkpoint mean was {means[best]:.2f} at epoch {best}."
+            )
+
+        plain = [native(method, record)[-1] for record in records]
+        results = {variant: [select(record, "gaussian", variant)[0] for record in records]
+                   for variant in ("nesterov", "adaptive", "noisy")}
+        changes = {variant: np.mean([row["fid"] - baseline["fid"]
+                                     for row, baseline in zip(rows, plain)])
+                   for variant, rows in results.items()}
+        adaptive_nfe = np.mean([row["nfe"] for row in results["adaptive"]])
+        plain_nfe = np.mean([row["nfe"] for row in plain])
+        grid_seed = seeds[0] if seeds else min(by_seed)
+        grid_dir = next(path.parent for path, record in groups[method]
+                        if record["config"]["seed"] == grid_seed)
+        for variant in ("plain", "nesterov", "adaptive", "noisy"):
+            path = grid_dir / f"native_{variant}.png"
+            if path.exists():
+                sampler_grids.append((f"{LABELS[method]} / {variant}", path))
+        variants.append(
+            f"For {LABELS[method]}, adaptive stopping used {adaptive_nfe:.1f} network "
+            f"evaluations per image on average versus {plain_nfe:.0f} for plain descent. "
+            "Relative to plain descent at the same step cap, mean FID changes were "
+            f"${changes['nesterov']:+.2f}$ with Nesterov, ${changes['adaptive']:+.2f}$ "
+            f"with adaptive stopping, and ${changes['noisy']:+.2f}$ with sampling noise."
+        )
+        if len({record["evaluation_device"] for record in records}) == 1:
+            plain_time = np.mean([row["seconds_per_1000"] for row in plain])
+            adaptive_time = np.mean([row["seconds_per_1000"] for row in results["adaptive"]])
+            variants.append(
+                f"The mean elapsed times were {plain_time:.2f} seconds per 1,000 samples for "
+                f"plain {LABELS[method]} descent and {adaptive_time:.2f} seconds for "
+                "adaptive stopping."
+            )
+    write_paragraphs(out / "eqm_stability.tex", stability)
+    write_paragraphs(out / "eqm_variants.tex", variants)
+    grid_figure(sampler_grids, out, "eqm_sampler_samples.png", columns=4)
+
+
+def eqm_ablation_assets(runs, out):
+    decays = runs / "ablations" / "decay.json"
+    paragraphs = []
+    if decays.exists():
+        records = read_json(decays)
+        rows = [[LABELS[row["method"]], row["decay"], f"{row['fid']:.2f}"] for row in records]
+        tex_table(out / "decay.tex", ["Model", "Decay", "FID"], rows)
+        for method in ("eqm", "eqme"):
+            choices = [row for row in records if row["method"] == method]
+            if {row["decay"] for row in choices} == {"linear", "truncated", "piecewise"}:
+                best = min(choices, key=lambda row: row["fid"])
+                spread = max(row["fid"] for row in choices) - best["fid"]
+                paragraphs.append(
+                    f"For {LABELS[method]}, {best['decay']} decay gave the lowest FID "
+                    f"({best['fid']:.2f}) in the single-seed comparison at {best['nfe']:g} "
+                    f"network evaluations. The three FIDs spanned {spread:.2f} points."
+                )
+    composition = runs / "ablations" / "compose" / "metrics.json"
+    if composition.exists():
+        record = read_json(composition)
+        first, second = record["digits"]
+        rows, images = [], []
+        for key, result in record["results"].items():
+            name = "Field sum" if key == "sum" else key.replace("digit_", "Digit ")
+            images.append((name, composition.with_name(key + ".png")))
+            counts = result["predictions"]
+            count = sum(counts)
+            other = count - counts[first] - counts[second]
+            percentages = [f"{100 * value / count:.1f}\\%"
+                           for value in (counts[first], counts[second], other)]
+            rows.append([name, str(count), f"{result['nfe']:g}", *percentages])
+        grid_figure(images, out, "composition.png")
+        tex_table(out / "composition.tex", ["Field", "Images", "Mean NFE", f"Digit {first}",
+                                            f"Digit {second}", "Other digits"], rows)
+        counts = record["results"]["sum"]["predictions"]
+        most_common = int(np.argmax(counts))
+        target_share = (counts[first] + counts[second]) / sum(counts)
+        paragraphs.append(
+            f"The classifier assigned {100 * target_share:.2f}\\% of samples from the sum "
+            f"to either digit {first} or digit {second}. Digit {most_common} was its most "
+            "frequent prediction on samples "
+            f"from the summed field ({100 * counts[most_common] / sum(counts):.1f}\\%). "
+            "The classifier assigns a single digit to each image, so the grid provides a "
+            "visual check for overlapping strokes and ambiguous outputs."
+        )
+    write_paragraphs(out / "eqm_ablations.tex", paragraphs)
 
 
 def headline_assets(groups, out):
@@ -72,6 +258,8 @@ def headline_assets(groups, out):
         sample_results = [native(method, record) for _, record in records]
         endpoints = [results[-1] for results in sample_results]
         if is_eqm:
+            comparison_rows.append([label, "plain", mean_sd([r["nfe"] for r in endpoints], 1),
+                                    mean_sd([r["fid"] for r in endpoints])])
             for variant in ("nesterov", "adaptive", "noisy"):
                 subset = [select(record, "gaussian", variant)[0] for _, record in records]
                 comparison_rows.append([label, variant, mean_sd([r["nfe"] for r in subset], 1),
@@ -115,8 +303,8 @@ def headline_assets(groups, out):
             ax.plot(fpr, np.mean(curves, axis=0), label=label, color=color)
         headline_rows.append([
             label, str(len(records)), mean_sd([r["fid"] for r in endpoints]),
-            mean_sd([r["ood"]["fashion"]["auroc"] for _, r in records], 3),
-            mean_sd([r["ood"]["kmnist"]["auroc"] for _, r in records], 3),
+            mean_sd([r["ood"]["fashion"]["auroc"] for _, r in records], 4),
+            mean_sd([r["ood"]["kmnist"]["auroc"] for _, r in records], 4),
             mean_sd([r["train_seconds_per_epoch"] for _, r in records], 1),
             mean_sd([r["seconds_per_1000"] for r in endpoints], 1),
         ])
@@ -142,8 +330,11 @@ def headline_assets(groups, out):
     grid_figure(grids, out, "samples.png")
     tex_table(out / "headline.tex", ["Model", "Seeds", "FID", "Fashion AUROC", "KMNIST AUROC",
                                     "s/epoch", "s/1k"], headline_rows)
-    tex_table(out / "sampler_variants.tex", ["Model", "Sampler", "Mean NFE", "FID"],
-              comparison_rows)
+    if comparison_rows:
+        tex_table(out / "sampler_variants.tex", ["Model", "Sampler", "Mean NFE", "FID"],
+                  comparison_rows)
+    else:
+        (out / "sampler_variants.tex").unlink(missing_ok=True)
 
 
 def cnn_cd_analysis(runs, out):
@@ -228,12 +419,8 @@ def cnn_cd_analysis(runs, out):
                 f"{second['epoch40_fid']:.0f}, so the recipe ranked first at epoch 10 {verb} "
                 "its lead."
             )
-    for filename, paragraphs in (("cnn_cd_headline.tex", headline),
-                                 ("cnn_cd_stability.tex", stability)):
-        if paragraphs:
-            (out / filename).write_text("\n\n".join(paragraphs) + "\n", encoding="utf-8")
-        else:
-            (out / filename).unlink(missing_ok=True)
+    write_paragraphs(out / "cnn_cd_headline.tex", headline)
+    write_paragraphs(out / "cnn_cd_stability.tex", stability)
     grids = [(f"{row['name'].replace('_', ' ')} / epoch 10", screen.parent / row["name"] / "screen.png")
              for row in rows]
     grids += [(f"{row['name'].replace('_', ' ')} / epoch 40", screen.parent / row["name"] / "long.png")
@@ -291,6 +478,7 @@ def render(runs, out):
             groups[method] = [(path, read_json(path)) for path in files]
     if groups:
         headline_assets(groups, out)
+    eqm_headline_analysis(groups, out)
     screen = runs / "sweep" / "results.json"
     if screen.exists():
         rows = []
@@ -301,13 +489,5 @@ def render(runs, out):
                          row.get("epoch40_status", "--")])
         tex_table(out / "sweep.tex", ["Configuration", "FID @ 10", "Status @ 10",
                                      "FID @ 40", "Status @ 40"], rows)
-    decays = runs / "ablations" / "decay.json"
-    if decays.exists():
-        rows = [[LABELS[r["method"]], r["decay"], f"{r['fid']:.2f}"]
-                for r in read_json(decays)]
-        tex_table(out / "decay.tex", ["Model", "Decay", "FID"], rows)
-    composition = runs / "ablations" / "compose" / "metrics.json"
-    if composition.exists():
-        grid_figure([(key.replace("digit_", "Digit "), composition.with_name(key + ".png"))
-                     for key in read_json(composition)["results"]], out, "composition.png")
+    eqm_ablation_assets(runs, out)
     print(f"Report assets saved in {out}")

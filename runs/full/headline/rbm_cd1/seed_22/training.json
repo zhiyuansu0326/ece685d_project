@@ -1,0 +1,242 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 1.969256213051267,
+    "loss": -101.16981506347656,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 2,
+    "seconds": 1.9662026520818472,
+    "loss": -217.1614990234375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 3,
+    "seconds": 1.960862684994936,
+    "loss": -269.9944763183594,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 4,
+    "seconds": 1.960539250052534,
+    "loss": -299.77191162109375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 5,
+    "seconds": 1.9518640990136191,
+    "loss": -318.4892883300781,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 6,
+    "seconds": 1.9348703470313922,
+    "loss": -331.0979309082031,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 7,
+    "seconds": 1.9272992480546236,
+    "loss": -340.1398620605469,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 8,
+    "seconds": 1.9373165529686958,
+    "loss": -347.10089111328125,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 9,
+    "seconds": 1.9376527670538053,
+    "loss": -352.7398986816406,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 10,
+    "seconds": 1.9387955840211362,
+    "loss": -357.39398193359375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 11,
+    "seconds": 1.9392905519343913,
+    "loss": -360.83978271484375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 12,
+    "seconds": 1.9401983440620825,
+    "loss": -363.83905029296875,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 13,
+    "seconds": 1.948056437075138,
+    "loss": -366.5415954589844,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 14,
+    "seconds": 1.9334875580389053,
+    "loss": -368.69989013671875,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 15,
+    "seconds": 1.9240226119291037,
+    "loss": -370.7441711425781,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 16,
+    "seconds": 1.9313404840650037,
+    "loss": -372.55096435546875,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 17,
+    "seconds": 1.9523864639922976,
+    "loss": -374.13177490234375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 18,
+    "seconds": 1.9345481030177325,
+    "loss": -375.51580810546875,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 19,
+    "seconds": 1.9349987090099603,
+    "loss": -376.8404235839844,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 20,
+    "seconds": 1.9251070040045306,
+    "loss": -378.08642578125,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 21,
+    "seconds": 1.927960508968681,
+    "loss": -379.2059631347656,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 22,
+    "seconds": 1.9337121859425679,
+    "loss": -380.0624694824219,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 23,
+    "seconds": 1.943068327032961,
+    "loss": -381.2673645019531,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 24,
+    "seconds": 1.9369647280545905,
+    "loss": -381.871337890625,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 25,
+    "seconds": 1.9292210439452901,
+    "loss": -382.5885925292969,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 26,
+    "seconds": 1.9304164020577446,
+    "loss": -383.35504150390625,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 27,
+    "seconds": 1.9372153229778633,
+    "loss": -383.70697021484375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 28,
+    "seconds": 1.9286001489963382,
+    "loss": -384.2579040527344,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 29,
+    "seconds": 1.9334141470026225,
+    "loss": -384.76068115234375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 30,
+    "seconds": 1.9427652090089396,
+    "loss": -385.2701721191406,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 31,
+    "seconds": 1.9450670599471778,
+    "loss": -385.57080078125,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 32,
+    "seconds": 1.941635760013014,
+    "loss": -386.0934143066406,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 33,
+    "seconds": 1.9415747409220785,
+    "loss": -386.14398193359375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 34,
+    "seconds": 1.941323466016911,
+    "loss": -386.31439208984375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 35,
+    "seconds": 1.9343919759849086,
+    "loss": -386.4368591308594,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 36,
+    "seconds": 1.9344568679807708,
+    "loss": -386.458984375,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 37,
+    "seconds": 1.9311606470728293,
+    "loss": -386.6178894042969,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 38,
+    "seconds": 1.9394747669575736,
+    "loss": -386.78076171875,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 39,
+    "seconds": 1.9393976510036737,
+    "loss": -386.7325744628906,
+    "device": "NVIDIA H200"
+  },
+  {
+    "epoch": 40,
+    "seconds": 1.9334847360150889,
+    "loss": -386.7283020019531,
+    "device": "NVIDIA H200"
+  }
+]
