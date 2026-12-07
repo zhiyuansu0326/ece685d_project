@@ -1,0 +1,242 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 18.624381344765425,
+    "loss": 65.50436401367188,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 2,
+    "seconds": 17.204929757863283,
+    "loss": 22.2707462310791,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 3,
+    "seconds": 15.73037701100111,
+    "loss": 17.951616287231445,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 4,
+    "seconds": 16.31207423657179,
+    "loss": 17.21126937866211,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 5,
+    "seconds": 17.337111469358206,
+    "loss": 16.951719284057617,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 6,
+    "seconds": 17.968795705586672,
+    "loss": 16.602697372436523,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 7,
+    "seconds": 17.36771734431386,
+    "loss": 16.621015548706055,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 8,
+    "seconds": 19.03261412680149,
+    "loss": 16.550331115722656,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 9,
+    "seconds": 17.106485936790705,
+    "loss": 16.509672164916992,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 10,
+    "seconds": 18.1685125939548,
+    "loss": 16.508468627929688,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 11,
+    "seconds": 17.108843062072992,
+    "loss": 16.457271575927734,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 12,
+    "seconds": 17.394630782306194,
+    "loss": 16.201072692871094,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 13,
+    "seconds": 17.30526226758957,
+    "loss": 16.116872787475586,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 14,
+    "seconds": 17.25865688174963,
+    "loss": 16.13347053527832,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 15,
+    "seconds": 17.26656185090542,
+    "loss": 16.159343719482422,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 16,
+    "seconds": 17.49546079710126,
+    "loss": 16.161270141601562,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 17,
+    "seconds": 17.193222291767597,
+    "loss": 16.130373001098633,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 18,
+    "seconds": 17.230126466602087,
+    "loss": 15.923006057739258,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 19,
+    "seconds": 16.489420995116234,
+    "loss": 16.053613662719727,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 20,
+    "seconds": 17.267323173582554,
+    "loss": 15.952591896057129,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 21,
+    "seconds": 16.934059519320726,
+    "loss": 15.93298053741455,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 22,
+    "seconds": 17.77721083164215,
+    "loss": 15.954425811767578,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 23,
+    "seconds": 18.02422560378909,
+    "loss": 15.959025382995605,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 24,
+    "seconds": 17.675960544496775,
+    "loss": 15.873990058898926,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 25,
+    "seconds": 17.997683275491,
+    "loss": 15.80536937713623,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 26,
+    "seconds": 17.544697377830744,
+    "loss": 15.91694164276123,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 27,
+    "seconds": 17.719501972198486,
+    "loss": 15.848189353942871,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 28,
+    "seconds": 18.45209089666605,
+    "loss": 15.826767921447754,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 29,
+    "seconds": 18.17034538462758,
+    "loss": 15.668750762939453,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 30,
+    "seconds": 17.614047270268202,
+    "loss": 15.834749221801758,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 31,
+    "seconds": 17.725237611681223,
+    "loss": 15.727313041687012,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 32,
+    "seconds": 16.76916442066431,
+    "loss": 15.730508804321289,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 33,
+    "seconds": 17.89833288639784,
+    "loss": 15.696162223815918,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 34,
+    "seconds": 18.064830597490072,
+    "loss": 15.807337760925293,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 35,
+    "seconds": 17.859350863844156,
+    "loss": 15.637917518615723,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 36,
+    "seconds": 17.689333204180002,
+    "loss": 15.774147987365723,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 37,
+    "seconds": 18.702701713889837,
+    "loss": 15.605311393737793,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 38,
+    "seconds": 17.33403069153428,
+    "loss": 15.703381538391113,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 39,
+    "seconds": 18.16394490376115,
+    "loss": 15.68661880493164,
+    "device": "Quadro RTX 6000"
+  },
+  {
+    "epoch": 40,
+    "seconds": 17.628702268004417,
+    "loss": 15.69895076751709,
+    "device": "Quadro RTX 6000"
+  }
+]

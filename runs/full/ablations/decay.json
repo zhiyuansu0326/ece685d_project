@@ -1,0 +1,140 @@
+[
+  {
+    "method": "eqm",
+    "decay": "linear",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 105.45276453942643,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      188,
+      146,
+      201,
+      257,
+      198,
+      199,
+      155,
+      242,
+      207,
+      207
+    ],
+    "seconds_per_1000": 16.443843699991703,
+    "outside_range": 0.38676318526268005
+  },
+  {
+    "method": "eqm",
+    "decay": "truncated",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 144.90066172386742,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      182,
+      144,
+      218,
+      266,
+      182,
+      189,
+      162,
+      222,
+      213,
+      222
+    ],
+    "seconds_per_1000": 16.648687213659286,
+    "outside_range": 0.2435644567012787
+  },
+  {
+    "method": "eqm",
+    "decay": "piecewise",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 775.4575277100203,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      92,
+      59,
+      214,
+      328,
+      193,
+      287,
+      113,
+      219,
+      285,
+      210
+    ],
+    "seconds_per_1000": 16.805844601243734,
+    "outside_range": 0.33461377024650574
+  },
+  {
+    "method": "eqme",
+    "decay": "linear",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 205.70831458273187,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      179,
+      348,
+      158,
+      209,
+      176,
+      176,
+      152,
+      281,
+      154,
+      167
+    ],
+    "seconds_per_1000": 39.44257381930947,
+    "outside_range": 0.2938832938671112
+  },
+  {
+    "method": "eqme",
+    "decay": "truncated",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 543.1780051985706,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      154,
+      543,
+      113,
+      147,
+      140,
+      150,
+      157,
+      336,
+      96,
+      164
+    ],
+    "seconds_per_1000": 38.91132208518684,
+    "outside_range": 0.11852197349071503
+  },
+  {
+    "method": "eqme",
+    "decay": "piecewise",
+    "steps": 200,
+    "nfe": 200.0,
+    "fid": 2395.4526068640653,
+    "initial": "gaussian",
+    "variant": "plain",
+    "predictions": [
+      22,
+      1081,
+      47,
+      25,
+      187,
+      103,
+      75,
+      354,
+      33,
+      73
+    ],
+    "seconds_per_1000": 39.68018252775073,
+    "outside_range": 0.4683789014816284
+  }
+]

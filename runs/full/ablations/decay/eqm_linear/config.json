@@ -1,0 +1,22 @@
+{
+  "method": "eqm",
+  "dataset": "mnist",
+  "seed": 11,
+  "batch": 64,
+  "lr": 0.0001,
+  "schedule_epochs": 40,
+  "cd_k": 1,
+  "chain_steps": 60,
+  "buffer_size": 10000,
+  "eta": 10.0,
+  "langevin_clip": 0.01,
+  "langevin_noise": 0.005,
+  "bound": 1.0,
+  "spectral": true,
+  "alpha": 0.1,
+  "decay": "linear",
+  "digit": null,
+  "toy_count": 20000,
+  "max_batches": null,
+  "holdout_validation": false
+}
