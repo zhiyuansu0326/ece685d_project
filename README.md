@@ -15,7 +15,7 @@
 - [x] 跑完三个种子的完整二维训练。检查学得的 CD、EqM、EqM-E 是否覆盖双峰，并记录中心场范数。
 - [x] 训练并确认共享的 MNIST 特征分类器达到 **99.12% 测试准确率**。
 - [x] 汇总 RBM CD-1 和 CD-5 的三个种子及两组 OOD 结果。
-- [ ] 跑完整 GPU 对比并汇总三个种子的最终 FID、FID–NFE、训练稳定性、耗时和两个 OOD AUROC。
+- [x] 汇总全模型三个种子的最终 FID、FID–NFE、训练稳定性和两组 OOD AUROC。耗时按各自的 GPU 型号报告。
 - [x] 完成完整 CNN-CD 调参、前两组续训和失败样本的人工核查。
 - [x] 汇总 EqM 和 EqM-E 的正式 MNIST 指标、样本和消融。三组种子各训练 40 轮。 [EqM](runs/full/headline/eqm) · [EqM-E](runs/full/headline/eqme) · [消融](runs/full/ablations) · [指标汇总](runs/full/member4_summary.json) · [组员 4 独立报告](reports/member4/report.pdf)
 - [ ] 核对作者姓名、结果图表与结论，编译最终 PDF 并提交 Canvas。

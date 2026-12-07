@@ -32,7 +32,10 @@ divergence with implicit and explicit Equilibrium Matching. We evaluate mode
 occupancy on a known two-dimensional mixture, and generation quality, sampling
 budget, training cost, and out-of-distribution detection on handwritten digits.
 The exact-energy control recovers the known mixture weights when the sampler can
-cross the two wells. The learned-model comparison awaits full training runs.
+cross the two wells. On MNIST, explicit Equilibrium Matching reached the lowest
+FID at a matched budget of 100 evaluations from uniform noise. CNN-CD achieved
+the lowest FID among noise starts at the largest tested budgets and the highest
+OOD AUROC on both test pairs.
 \end{abstract}
 
 \IfFileExists{figures/reduced.tex}{\begin{center}\input{figures/reduced.tex}\end{center}}{}
@@ -244,8 +247,15 @@ not require short sampling chains.}{}
 \IfFileExists{figures/eqm_headline.tex}{%
   \paragraph{EqM and EqM-E.}\input{figures/eqm_headline.tex}}{}
 
-\pending{Compare equal-budget FID, high-budget FID, and the relation between
-generation quality and AUROC across model families.}
+\paragraph{Matched budgets.}
+At 100 evaluations per image from a uniform start, mean FID was 175.42 for
+EqM-E, 461.05 for CNN-CD, 512.52 for EqM, and 2,137.81 for RBM CD-1,
+the stronger of the two RBMs at this budget. At the largest tested budgets,
+CNN-CD reached 43.35 FID from uniform noise after 1,000 steps. Its leading
+AUROC on both OOD pairs coexisted with poor short-chain FID from noise.
+The RBM, CNN-CD, and EqM runs were timed on an H200, a V100, and a Quadro
+RTX 6000, respectively. Elapsed times support comparisons within a GPU
+model.
 
 \subsection{Training stability and sensitivity}
 \begin{table}[ht]
@@ -283,7 +293,6 @@ that work. The sweep uses 500 images, 200 steps, and one seed, so its FID
 values are not comparable with the main table.}{}
 
 \IfFileExists{figures/eqm_stability.tex}{\input{figures/eqm_stability.tex}}{}
-\pending{Report how many attempts the default EqM training needed.}
 
 \subsection{Ablations and composition}
 \begin{table}[ht]
@@ -317,9 +326,15 @@ interpreted alongside the reported budget and initialization. FID captures a
 feature-distribution discrepancy, while AUROC captures a ranking. These
 metrics answer different questions and can favor different models.
 
-\pending{Use the full runs to identify where MCMC is preferable, recommend a
-model for the measured use cases, and discuss one improvement grounded in
-the observed failures. Add the final empirical findings to the abstract.}
+CNN-CD is the strongest choice here when generation can use a long
+Langevin chain or a saved replay buffer. For a short sampling budget from
+fresh noise, EqM-E offers better generation at the measured matched
+uniform budget. Within the EqM family, implicit EqM gave better OOD
+rankings on both pairs and stayed more stable under long Gaussian descent.
+The explicit model is useful when a scalar energy is required. Its
+deterioration with long descent suggests selecting the sampling budget
+on held-out data before running the final evaluation. A comparison on a
+shared GPU would show how the methods rank at equal elapsed time.
 
 \bibliography{references}
 \bibliographystyle{iclr2024_conference}
