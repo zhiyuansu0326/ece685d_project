@@ -1,0 +1,20 @@
+{
+  "training_source_commit": "eb03d5b2be3acfa3eefaea733af278df8cde5163",
+  "gpu": "Quadro RTX 6000",
+  "python": "3.13.5",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "cuda": "13.0",
+  "classifier_sha256": "08988c6d166a632cfc4a63df6473901c4c128753b0a1fb66eaba88dee5a1c7da",
+  "headline_seeds": [
+    11,
+    22,
+    33
+  ],
+  "ablation_seed": 11,
+  "training_drivers": {
+    "headline_and_implicit_ablations": "580.105.08",
+    "explicit_linear_and_piecewise_ablation_training": "580.95.05"
+  },
+  "evaluation_driver": "580.105.08"
+}

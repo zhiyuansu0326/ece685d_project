@@ -1,0 +1,71 @@
+{
+  "digits": [
+    3,
+    8
+  ],
+  "results": {
+    "digit_3": {
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 5390.1410982693205,
+      "initial": "gaussian",
+      "variant": "plain",
+      "predictions": [
+        1,
+        0,
+        12,
+        1937,
+        1,
+        32,
+        0,
+        4,
+        5,
+        8
+      ],
+      "seconds_per_1000": 16.917724149301648,
+      "outside_range": 0.3769555687904358
+    },
+    "digit_8": {
+      "steps": 200,
+      "nfe": 200.0,
+      "fid": 3686.9687070791333,
+      "initial": "gaussian",
+      "variant": "plain",
+      "predictions": [
+        3,
+        4,
+        30,
+        24,
+        2,
+        21,
+        4,
+        4,
+        1899,
+        9
+      ],
+      "seconds_per_1000": 16.928545700386167,
+      "outside_range": 0.48078563809394836
+    },
+    "sum": {
+      "steps": 200,
+      "nfe": 400.0,
+      "fid": 2362.509520911818,
+      "initial": "gaussian",
+      "variant": "plain",
+      "predictions": [
+        9,
+        7,
+        107,
+        1015,
+        0,
+        111,
+        2,
+        18,
+        614,
+        117
+      ],
+      "seconds_per_1000": 33.80364382825792,
+      "outside_range": 0.35472071170806885
+    }
+  }
+}
