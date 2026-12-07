@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,booktabs,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\oddsidemargin}{-0.125in}
+\setlength{\evensidemargin}{-0.125in}
+\setlength{\topmargin}{-0.48in}
+\setlength{\textwidth}{6.75in}
+\setlength{\textheight}{9.25in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\definecolor{inkblue}{HTML}{14334B}
+\newcommand{\pagetitle}[1]{\section*{\color{inkblue}#1}}
+\newcommand{\captionline}[2]{\par\smallskip{\small\textbf{#1} #2\par}}
+
+\begin{document}
+\noindent{\sffamily\small ECE 685D Final Project \hfill Fall 2026 \enspace | \enspace Member 4}
+\par\smallskip\noindent{\color{inkblue}\rule{\linewidth}{0.7pt}}
+\par\bigskip
+{\huge\bfseries\color{inkblue} Equilibrium Matching on MNIST\par}
+\smallskip
+{\large Implicit fields, explicit energies, and the cost of sampling\par}
+\medskip
+
+The two formulations favored different sampling budgets. Explicit EqM reached
+its lowest measured mean FID at 20 network evaluations per image, then
+deteriorated as descent continued from Gaussian noise. Implicit EqM improved
+through 100 evaluations and gave stronger out-of-distribution rankings on both
+test pairs. Around four seconds per 1,000 samples, the methods achieved
+similar FIDs with different step counts. We also compared decay functions,
+inference variants, and the sum of two digit-specific fields.
+
+\pagetitle{1. Models and evaluation}
+
+Both models use the same time-independent U-Net backbone \(f_\theta\).
+Following Wang and Du's Equilibrium Matching formulation, we form a noisy
+input from a training image \(x\), Gaussian noise \(\epsilon\), and an
+independent uniform mixing weight \(\gamma\).
+\[
+  x_\gamma=\gamma x+(1-\gamma)\epsilon,\qquad
+  g_{\mathrm{target}}=4c(\gamma)(\epsilon-x),\qquad c(1)=0.
+\]
+We minimize the mean squared error between the model field and this target.
+EqM directly outputs \(g_\theta=f_\theta\). EqM-E defines a scalar energy
+\(E_\theta(x)=\langle x,f_\theta(x)\rangle\) and uses its conservative field
+\[
+  g_\theta(x)=\nabla_xE_\theta(x)
+  = f_\theta(x)+J_{f_\theta}(x)^\top x .
+\]
+EqM-E computes an input gradient at each sampling step and differentiates
+through that gradient during training. Plain sampling subtracts
+\(0.02g_\theta\) per step from Gaussian noise or a matched uniform
+\([-1,1]\) initialization. We count one forward network evaluation per
+image per step (NFE) for either model and also measure wall-clock time.
+
+We train each model for 40 epochs with Adam, a batch size of 64, and a
+cosine schedule starting at \(10^{-4}\). The main runs use truncated decay
+and seeds 11, 22, and 33. Training and evaluation ran on NVIDIA Quadro RTX
+6000 GPUs. Images are padded to \(32\times32\) and uniformly dequantized.
+
+FID compares 2,000 generated images with 5,000 fixed MNIST test images in
+the 128-dimensional feature space of a shared digit classifier (99.12\%
+test accuracy). We clamp generated pixels before feature extraction. FID
+values therefore use an MNIST-specific scale. For each OOD pair, AUROC
+compares 5,000 MNIST images with 5,000 out-of-distribution images. The OOD
+score is the field norm for EqM and the scalar energy for EqM-E.
+
+\newpage
+\pagetitle{2. Generation quality, OOD, and cost}
+\noindent\includegraphics[width=\linewidth]{figures/fid_vs_nfe.png}
+\captionline{Figure 1.}{Final-epoch FID across sampling budgets. Native
+initialization is Gaussian. Lines show plain descent and shading gives one
+sample standard deviation across three seeds. Triangles show Nesterov and
+squares show adaptive stopping. Lower FID is better.}
+
+\medskip
+{\centering\small\input{figures/headline.tex}\par}
+\captionline{Table 1.}{Final-epoch results with plain Gaussian descent at
+200 NFE per image. Values are means and sample standard deviations across
+seeds. The last two columns give training seconds per epoch and sampling
+seconds per 1,000 images. Higher AUROC is better.}
+
+At 20 NFE, EqM-E reached 129.06 FID and beat EqM's 147.80 in all three
+seeds. For similar wall-clock budgets, EqM at 50 NFE gave 132.30 FID in
+4.25 seconds per 1,000 images, while EqM-E at 20 NFE gave 129.06 in
+4.06 seconds. The difference was small relative to the variation across
+seeds. EqM's lowest plain Gaussian mean was 131.67 at 100 NFE.
+
+Long Gaussian descent sharply degraded EqM-E. Its FID rose from 129.06 at
+20 NFE to 501.89 at 200, and the classifier's digit-1 share rose from
+9.2\% to 26.8\% across the 6,000 samples. The final grids contain repeated
+thin, line-like glyphs and fragmented strokes. Initialization also changed
+the relative ranking. At 50 NFE, EqM and EqM-E gave FIDs of 132.30 and
+136.89 from Gaussian starts, versus 507.04 and 195.74 from uniform starts.
+
+EqM ranked both OOD pairs more accurately, with a larger AUROC gap on
+KMNIST. At 200 NFE, EqM-E took \(2.36\times\) as long to sample and
+\(3.83\times\) as long per training epoch. Its input derivative adds work
+that the forward-only NFE count omits. At this same sampling budget, mean
+checkpoint FID improved from 260.07 to 154.43 for EqM and from 712.35 to
+501.89 for EqM-E between epochs 10 and 40. Some individual checkpoints
+worsened between measurements, especially for EqM-E.
+
+\newpage
+\pagetitle{3. Sampler and decay ablations}
+
+\subsection*{Inference variants}
+We reran the final checkpoints from Gaussian noise with a 200-step cap.
+Nesterov uses momentum 0.3 and half the plain step size. Adaptive stopping
+freezes a sample once the field's RMS falls below 0.02. Noisy descent adds
+independent Gaussian noise with per-pixel standard deviation 0.03 each step.
+
+{\centering\small\input{figures/sampler_variants.tex}\par}
+\captionline{Table 2.}{Sampler results averaged over seeds 11, 22, and 33.
+NFE is the mean number of network evaluations per image. Uncertainty is
+the sample standard deviation across seeds.}
+
+Nesterov with the half step lowered 200-step FID for both models. For the
+explicit model its FID of 308.15 still exceeded the plain 20-step FID of
+129.06. That ablation changes both momentum and step size. Adaptive
+stopping saved about two evaluations per image for EqM and fewer than one
+for EqM-E. It was slower on the measured GPU, taking 17.53 versus 16.79
+seconds per 1,000 images for EqM and 42.72 versus 39.69 for EqM-E. Added
+noise worsened FID for both and made the sample strokes grainier in the
+inspected grids.
+
+\subsection*{Target decay}
+Linear decay uses \(1-\gamma\) throughout. For \(\gamma\leq0.8\), truncated
+decay stays at 1 and piecewise decay decreases linearly from 4 to 1.
+Above 0.8 both use \((1-\gamma)/0.2\).
+
+{\centering\small\input{figures/decay.tex}\par}
+\captionline{Table 3.}{Decay results at epoch 40 with plain Gaussian descent
+and 200 NFE, using seed 11.}
+
+Linear decay gave the lowest FID at this budget for both models. Piecewise
+decay sharply raised FID, and the classifier assigned 54.1\% of its
+EqM-E samples to digit 1. Decay was tested at one seed and one sampling
+budget, so the ranking concerns this specific setting.
+
+\newpage
+\pagetitle{4. Composition of digit fields}
+We trained two implicit EqM models from seed 11. Each saw images of only
+one digit, 3 or 8. We generated images from each model and from the
+pointwise sum \(g_3(x)+g_8(x)\), using shared Gaussian starts and 200
+descent steps per image. Summation costs two network evaluations per step.
+
+\noindent\includegraphics[width=\linewidth]{figures/composition.png}
+\captionline{Figure 2.}{Samples from the digit-3 field, the digit-8 field,
+and their sum. The summed field produces recognizable examples of both
+digits along with ambiguous or incomplete strokes.}
+
+\medskip
+{\centering\small\input{figures/composition.tex}\par}
+\captionline{Table 4.}{Classifier label shares across 2,000 generated images
+per condition. Values are rounded independently.}
+
+The individual fields yielded 96.8\% predictions of digit 3 and 95.0\%
+predictions of digit 8, respectively. In the sum, 1,629 of 2,000 samples
+(81.45\%) were classified as one of the target digits. Digit 3 appeared
+more often than digit 8, and the sample grid contains shapes outside both
+classes. Because the classifier assigns one label per image, these shares
+measure preference for the two target labels. The grid reveals ambiguity
+that the labels cannot capture.
+
+\subsection*{Conclusion}
+The measured results favor EqM where longer Gaussian descent or OOD
+ranking matters. EqM-E was competitive with a short descent budget, despite
+its higher cost per step. Generation quality depended on the interaction
+between the learned field, initialization, and stopping budget. The
+single-seed decay and composition runs establish sensitivity and partial
+composition in these configurations. Their variability across seeds
+remains unmeasured.
+
+\vfill
+{\small\textbf{Method reference} \enspace Runqian Wang and Yilun Du.
+\textit{Equilibrium Matching: Generative Modeling with Implicit
+Energy-Based Models}. 2025. \href{https://arxiv.org/abs/2510.02300}{arXiv:2510.02300}.}
+
+{\small\textbf{Project source} \enspace
+\href{https://github.com/zhiyuansu0326/ece685d_project}{ECE 685D project repository}.
+Tables and figures use the formal EqM/EqM-E run records.}
+\end{document}
